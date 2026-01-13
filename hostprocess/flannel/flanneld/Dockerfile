@@ -1,9 +1,9 @@
 ARG BASE="mcr.microsoft.com/oss/kubernetes/windows-host-process-containers-base-image:v0.1.0"
 
-FROM --platform=linux/amd64 curlimages/curl as bins
-ARG containernetworkingCniVersion="0.8.7"
-ARG cniVersion="0.2.0"
-ARG flannelVersion="v0.13.0"
+FROM --platform=linux/amd64 curlimages/curl AS bins
+ARG containernetworkingCniVersion="1.2.0"
+ARG cniVersion="0.3.1"
+ARG flannelVersion="v0.24.0"
 
 # Todo simplify this
 # We need both sets of binaries 
@@ -11,21 +11,25 @@ ARG flannelVersion="v0.13.0"
 # flannel.exe and hostlocal.exe from containernetworking 
 # flannel.exe recently moved to https://github.com/flannel-io/cni-plugin but has no releases
 WORKDIR /cni
-RUN curl -Lo cni.tgz https://github.com/containernetworking/plugins/releases/download/v${containernetworkingCniVersion}/cni-plugins-windows-amd64-v${containernetworkingCniVersion}.tgz
+# RUN curl -Lo cni.tgz https://github.com/containernetworking/plugins/releases/download/v${containernetworkingCniVersion}/cni-plugins-windows-amd64-v${containernetworkingCniVersion}.tgz
+COPY resources/cni-plugins-windows-amd64-v1.2.0.tgz ./cni.tgz
 RUN tar -xf cni.tgz
 RUN rm cni.tgz
 
-RUN curl -Lo cni.zip https://github.com/microsoft/windows-container-networking/releases/download/v${cniVersion}/windows-container-networking-cni-amd64-v${cniVersion}.zip
+# RUN curl -Lo cni.zip https://github.com/microsoft/windows-container-networking/releases/download/v${cniVersion}/windows-container-networking-cni-amd64-v${cniVersion}.zip
+COPY resources/windows-container-networking-cni-amd64-v0.3.1.zip ./cni.zip
 RUN unzip /cni/cni.zip
 
 WORKDIR /flannel 
-RUN curl -Lo flanneld.exe https://github.com/coreos/flannel/releases/download/${flannelVersion}/flanneld.exe
+# RUN curl -Lo flanneld.exe https://github.com/coreos/flannel/releases/download/${flannelVersion}/flanneld.exe
+COPY resources/flanneld-v0.24.0.exe ./flanneld.exe
 
 FROM $BASE
 
 ENV PATH="C:\Windows\system32;C:\Windows;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;"
 
-ADD https://raw.githubusercontent.com/microsoft/SDN/master/Kubernetes/windows/hns.psm1 /flannel/hns.psm1
+# ADD https://raw.githubusercontent.com/microsoft/SDN/master/Kubernetes/windows/hns.psm1 /flannel/hns.psm1
+COPY resources/hns.psm1 /flannel/hns.psm1
 COPY start.ps1 /flannel/start.ps1
 COPY --from=bins /cni /cni
 COPY --from=bins /flannel/flanneld.exe /flannel/flanneld.exe

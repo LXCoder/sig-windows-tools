@@ -8,7 +8,7 @@ Write-Host "copy flannel config"
 mkdir -force C:\etc\kube-flannel\
 ls C:\etc\kube-flannel\
 ls $env:CONTAINER_SANDBOX_MOUNT_POINT/etc/kube-flannel/
-cp -force $env:CONTAINER_SANDBOX_MOUNT_POINT/etc/kube-flannel/net-conf.json  C:\etc\kube-flannel\net-conf.json
+# cp -force $env:CONTAINER_SANDBOX_MOUNT_POINT/etc/kube-flannel/net-conf.json  C:\etc\kube-flannel\net-conf.json
 
 # configure cni
 # get info

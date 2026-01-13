@@ -1,0 +1,5 @@
+[registry."docker.io"]
+  mirrors = ["mirror.baidubce.com", "docker.m.daocloud.io"]
+[registry."jida-inspur-4:2443"]
+  http = true      # 如果是 HTTP
+  insecure = true  # 如果是自签名 HTTPS

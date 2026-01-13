@@ -19,20 +19,20 @@ if [[ "$1" == '--' ]]; then shift; fi
 
 repository=${repository:-"sigwindowstools"}
 
-docker buildx create --name img-builder --use --platform windows/amd64
+docker buildx create --name img-builder --use --platform windows/amd64 --config buildkitd.toml
 trap 'docker buildx rm img-builder' EXIT
 
 if [[ -n "$flannelVersion" || "$all" == "1" ]] ; then
   # set default
   flannelVersion=${flannelVersion:-"v0.13.0"}
   pushd flanneld
-  docker buildx build --platform windows/amd64 --output=type=registry --pull --build-arg=flannelVersion=$flannelVersion -f Dockerfile -t $repository/flannel:$flannelVersion-hostprocess .
+  docker buildx build --platform windows/amd64 --output=type=docker,dest=flannel-hostprocess-3.tar --build-arg=flannelVersion=$flannelVersion -f Dockerfile -t $repository/flannel:$flannelVersion-hostprocess .
   popd
 fi 
 
 if [[ -n "$proxyVersion" || "$all" == "1" ]] ; then
   proxyVersion=${proxyVersion:-"v1.22.4"}
   pushd kube-proxy
-  docker buildx build --platform windows/amd64 --output=type=registry --pull --build-arg=k8sVersion=$proxyVersion -f Dockerfile -t $repository/kube-proxy:$proxyVersion-flannel-hostprocess .
+  docker buildx build --platform windows/amd64 --output=type=docker,dest=kube-proxy-3.tar --build-arg=k8sVersion=$proxyVersion -f Dockerfile -t $repository/kube-proxy:$proxyVersion-flannel-hostprocess .
   popd
 fi
